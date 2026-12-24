@@ -19,4 +19,3 @@ impl App {
         self.tick_count = self.tick_count.saturating_add(1);
     }
 }
-

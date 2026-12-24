@@ -11,5 +11,3 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) {
         _ => {}
     }
 }
-
-
