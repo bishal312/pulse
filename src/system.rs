@@ -47,6 +47,7 @@ impl SystemMonitor {
     pub fn refresh(&mut self) {
         self.system.refresh_cpu_usage();
         self.system.free_memory();
+        self.system.refresh_memory();
 
         self.uptime_seconds = System::uptime().unwrap_or(self.uptime_seconds);
     }
