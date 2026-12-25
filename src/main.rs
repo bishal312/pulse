@@ -4,6 +4,8 @@
 mod app;
 mod event;
 mod ui;
+mod system;
+
 use std::{
     io,
     time::{Duration, Instant},
