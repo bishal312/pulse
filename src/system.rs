@@ -3,13 +3,14 @@
 
 use sysinfo::{Cpu, CpuRefreshKind, System};
 
+#[derive(Debug)]
 pub struct SystemMonitor {
     system: System,
 
     pub os_name: String,
     pub kernel_version: String,
     pub hostname: String,
-    pub uptime_second: u64,
+    pub uptime_seconds: u64,
     pub cpu_brand: String,
 }
 
@@ -38,7 +39,7 @@ impl SystemMonitor {
             kernel_version: System::kernel_version()
                 .unwrap_or_else(|_| "Unknown Kernel version".to_string()),
             hostname: System::host_name().unwrap_or_else(|_| "Unknown Hostname".to_string()),
-            uptime_second: System::uptime().unwrap_or(0),
+            uptime_seconds: System::uptime().unwrap_or(0),
             cpu_brand,
         })
     }
@@ -47,7 +48,7 @@ impl SystemMonitor {
         self.system.refresh_cpu_usage();
         self.system.free_memory();
 
-        self.uptime_second = System::uptime().unwrap_or(self.uptime_second);
+        self.uptime_seconds = System::uptime().unwrap_or(self.uptime_seconds);
     }
 
     pub fn cpu_usage(&self) -> f32 {

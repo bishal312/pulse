@@ -3,8 +3,8 @@
 
 mod app;
 mod event;
-mod ui;
 mod system;
+mod ui;
 
 use std::{
     io,
@@ -19,7 +19,7 @@ fn main() -> Result<()> {
     color_eyre::install()?;
 
     ratatui::run(|mut terminal| -> io::Result<()> {
-        let mut app = App::new();
+        let mut app = App::new().map_err(io::Error::other)?;
 
         let tick_rate = Duration::from_millis(250);
         let mut last_tick = Instant::now();
