@@ -45,6 +45,17 @@ pub struct App {
     pub tick_count: u64,
     pub monitor: SystemMonitor,
     pub cpu_history: VecDeque<f64>,
+
+    pub view: AppView,
+    pub processes: Vec<ProcessInfo>,
+    pub selected_index: usize,
+    pub sort_by: ProcessSort,
+
+    pub search_query: String,
+    pub is_searching: bool,
+
+    pub pending_kill_pid: Option<u32>,
+    pub status_message: Option<String>,
 }
 
 impl App {
@@ -52,11 +63,23 @@ impl App {
         let monitor = SystemMonitor::new()?;
         let mut cpu_history = VecDeque::with_capacity(CPU_HISTORY_LIMIT);
         cpu_history.push_back(monitor.cpu_usage() as f64);
+        let processes = monitor.process_list();
         Ok(Self {
             should_quite: false,
             tick_count: 0,
             monitor,
             cpu_history,
+
+            view: AppView::Dashboard,
+            processes,
+            selected_index: 0,
+            sort_by: ProcessSort::Cpu,
+
+            search_query: String::new(),
+            is_searching: false,
+
+            pending_kill_pid: None,
+            status_message: None,
         })
     }
 
@@ -77,5 +100,70 @@ impl App {
         if self.cpu_history.len() > CPU_HISTORY_LIMIT {
             self.cpu_history.pop_front();
         }
+
+        self.processes = self.monitor.process_list();
+
+        let count = self.visible_process().len();
+
+        if count == 0 {
+            self.selected_index = 0;
+        } else {
+            self.selected_index = self.selected_index.min(count - 1);
+        }
+    }
+
+    pub fn visible_process(&self) -> Vec<&ProcessInfo> {
+        let query = self.search_query.to_lowercase();
+
+        let mut processes: Vec<&ProcessInfo> = self
+            .processes
+            .iter()
+            .filter(|process| {
+                query.is_empty()
+                    || process.name.to_lowercase().contains(&query)
+                    || process.pid.to_string().contains(&query)
+            })
+            .collect();
+
+        match self.sort_by {
+            ProcessSort::Cpu => {
+                processes.sort_by(|a, b| b.cpu_usage.total_cmp(&a.cpu_usage));
+            }
+            ProcessSort::Memory => {
+                processes.sort_by(|a, b| b.memory.cmp(&a.memory));
+            }
+            ProcessSort::Name => {
+                processes.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+            }
+            ProcessSort::Pid => {
+                processes.sort_by_key(|process| process.pid);
+            }
+        }
+
+        processes
+    }
+
+    pub fn move_section(&mut self, offset: isize) {
+        let count = self.visible_process().len();
+
+        if count == 0 {
+            self.selected_index = 0;
+            return;
+        }
+
+        let next = self.selected_index as isize + offset;
+
+        self.selected_index = next.clamp(0, count as isize - 1) as usize;
+    }
+
+    pub fn selected_pid(&self) -> Option<u32> {
+        self.visible_process()
+            .get(self.selected_index)
+            .map(|process| process.pid)
+    }
+
+    pub fn update_search(&mut self, character: char) {
+        self.search_query.push(character);
+        self.selected_index = 0;
     }
 }
