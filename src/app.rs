@@ -1,8 +1,43 @@
 // app.rs stores application state
-use crate::system::SystemMonitor;
+use crate::system::{ProcessInfo, SystemMonitor};
 use std::collections::VecDeque;
+use sysinfo::Pid;
 
 const CPU_HISTORY_LIMIT: usize = 60;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AppView {
+    Dashboard,
+    Processes,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProcessSort {
+    Cpu,
+    Memory,
+    Name,
+    Pid,
+}
+
+impl ProcessSort {
+    pub fn next(self) -> Self {
+        match self {
+            Self::Cpu => Self::Memory,
+            Self::Memory => Self::Name,
+            Self::Name => Self::Pid,
+            Self::Pid => Self::Cpu,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Cpu => "CPU",
+            Self::Memory => "MEMORY",
+            Self::Name => "NAME",
+            Self::Pid => "PID",
+        }
+    }
+}
 
 #[derive(Debug)]
 pub struct App {
