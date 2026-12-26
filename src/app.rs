@@ -166,4 +166,46 @@ impl App {
         self.search_query.push(character);
         self.selected_index = 0;
     }
+
+    pub fn remove_search_character(&mut self) {
+        self.search_query.pop();
+        self.selected_index = 0;
+    }
+
+    pub fn clear_search(&mut self) {
+        self.search_query.clear();
+        self.is_searching = false;
+        self.selected_index = 0;
+    }
+
+    pub fn request_termination(&mut self) {
+        if let Some(pid) = self.selected_pid() {
+            self.pending_kill_pid = Some(pid);
+        } else {
+            self.status_message = Some("No process selected".to_string());
+        }
+    }
+
+    pub fn confirm_termination(&mut self) {
+        let Some(pid) = self.pending_kill_pid.take() else {
+            return;
+        };
+
+        match self.monitor.kill_process(pid) {
+            Ok(true) => {
+                self.status_message = Some(format!("Termination signal sent to PID {pid}"));
+            }
+            Ok(false) => {
+                self.status_message =
+                    Some(format!("Could not terminate PID {pid}. Check permissions."));
+            }
+
+            Err(error) => {
+                self.status_message = Some(error);
+            }
+        }
+    }
+    pub fn cancel_termination(&mut self) {
+        self.pending_kill_pid = None;
+    }
 }
