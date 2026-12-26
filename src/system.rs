@@ -1,7 +1,15 @@
 // system.rs will be rusponsible for collecting system information.
 // keeping collection seprate from rendering makes pulse easier to maintain as it grows.
 
-use sysinfo::{Cpu, CpuRefreshKind, System};
+use sysinfo::{Cpu, CpuRefreshKind, Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+
+#[derive(Debug, Clone)]
+pub struct ProcessInfo {
+    pub pid: u32,
+    pub name: String,
+    pub cpu_usage: f32,
+    pub memory: u64,
+}
 
 #[derive(Debug)]
 pub struct SystemMonitor {
@@ -88,5 +96,26 @@ impl SystemMonitor {
         }
 
         self.used_memory() as f64 / total as f64
+    }
+
+    pub fn refresh_processes(&mut self) {
+        self.system.refresh_processes_specifics(
+            ProcessesToUpdate::All,
+            true,
+            ProcessRefreshKind::nothing().with_cpu().with_memory(),
+        );
+    }
+
+    pub fn process_list(&self) -> Vec<ProcessInfo> {
+        self.system
+            .processes()
+            .iter()
+            .map(|(pid, process)| ProcessInfo {
+                pid: pid.as_u32(),
+                name: process.name().to_string_lossy().into_owned(),
+                cpu_usage: process.cpu_usage(),
+                memory: process.memory(),
+            })
+            .collect()
     }
 }
