@@ -54,8 +54,9 @@ impl SystemMonitor {
 
     pub fn refresh(&mut self) {
         self.system.refresh_cpu_usage();
-        self.system.free_memory();
+        // self.system.free_memory();
         self.system.refresh_memory();
+        self.refresh_processes();
 
         self.uptime_seconds = System::uptime().unwrap_or(self.uptime_seconds);
     }
@@ -117,5 +118,16 @@ impl SystemMonitor {
                 memory: process.memory(),
             })
             .collect()
+    }
+
+    pub fn kill_process(&self, pid: u32) -> Result<bool, String> {
+        let pid = Pid::from(pid as usize);
+
+        let process = self
+            .system
+            .process(pid)
+            .ok_or_else(|| format!("Process {pid} no longer exists"))?;
+
+        Ok(process.kill())
     }
 }
