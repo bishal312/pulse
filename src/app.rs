@@ -167,6 +167,11 @@ impl App {
         self.selected_index = 0;
     }
 
+    pub fn cycle_sort(&mut self) {
+        self.sort_by = self.sort_by.next();
+        self.selected_index = 0;
+    }
+
     pub fn remove_search_character(&mut self) {
         self.search_query.pop();
         self.selected_index = 0;
