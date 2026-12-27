@@ -7,7 +7,7 @@ use ratatui::{
 
 use crate::app::App;
 
-fn fromat_memory(bytes: u64) -> String {
+fn format_memory(bytes: u64) -> String {
     format!("{:.1} MiB", bytes as f64 / 1024.0 / 1024.0)
 }
 
@@ -50,6 +50,87 @@ pub fn render(frame: &mut Frame, app: &App) {
 
     frame.render_widget(info, areas[1]);
 
-    
+    // Process table
+    let processes = app.visible_process();
 
+    let visible_row = areas[2].height.saturating_sub(2) as usize;
+    let start = app.selected_index.saturating_sub(visible_row / 2);
+
+    let end = (start + visible_row).min(processes.len());
+
+    let rows: Vec<Row> = processes
+        .iter()
+        .enumerate()
+        .skip(start)
+        .take(visible_row)
+        .map(|(index, process)| {
+            let row = Row::new(vec![
+                Cell::from(process.pid.to_string()),
+                Cell::from(process.name.clone()),
+                Cell::from(format_memory(process.memory)),
+            ]);
+
+            if index == app.selected_index {
+                row.style(
+                    Style::default()
+                        .bg(Color::DarkGray)
+                        .fg(Color::White)
+                        .add_modifier(Modifier::BOLD),
+                )
+            } else {
+                row
+            }
+        })
+        .collect();
+
+    let table_header = Row::new(vec!["PID", "PROCESS NAME", "CPU", "MEMORY"]).style(
+        Style::default()
+            .fg(Color::Cyan)
+            .add_modifier(Modifier::BOLD),
+    );
+
+    let table = Table::new(
+        rows,
+        [
+            Constraint::Length(9),
+            Constraint::Min(10),
+            Constraint::Length(10),
+            Constraint::Length(13),
+        ],
+    )
+    .header(table_header)
+    .block(
+        Block::default()
+            .title(" RUNNING PROCESSES ")
+            .borders(Borders::ALL),
+    )
+    .column_spacing(1);
+
+    frame.render_widget(table, areas[2]);
+
+    // Footer and confirmation message
+    let footer_text = if let Some(pid) = app.pending_kill_pid {
+        format!("Terminate PID {pid}? Press Y to confirm or N / Esc to cancle.")
+    } else if let Some(message) = &app.status_message {
+        message.clone()
+    } else {
+        "Tab: Dashboard | ↑↓: Select | /: Search | s: Sort | k: Terminate | q: Quit".to_string()
+    };
+
+    let footer = Paragraph::new(footer_text)
+        .style(
+            Style::default()
+                .fg(if app.pending_kill_pid.is_some() {
+                    Color::Red
+                } else {
+                    Color::Green
+                })
+                .add_modifier(Modifier::BOLD),
+        )
+        .wrap(Wrap { trim: true });
+
+    frame.render_widget(
+        footer.block(Block::default().borders(Borders::ALL)),
+        areas[3],
+    );
 }
