@@ -1,5 +1,8 @@
 use crate::app::{App, AppView};
-use crossterm::event::{KeyCode, KeyEvent};
+use crossterm::event::{
+    KeyCode::{self, Char},
+    KeyEvent,
+};
 
 pub fn handle_key_event(app: &mut App, key: KeyEvent) {
     // Handle termination confirmation first.
@@ -44,9 +47,7 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) {
         }
 
         KeyCode::Esc => {
-            if app.view == AppView::Processes {
-                app.view = AppView::Dashboard;
-            }
+            app.view = AppView::Dashboard;
         }
 
         KeyCode::Up => {
@@ -81,6 +82,22 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) {
             if app.view == AppView::Processes {
                 app.request_termination();
             }
+        }
+
+        KeyCode::Char('d') => {
+            app.view == AppView::Disks;
+        }
+
+        KeyCode::Char('n') => {
+            app.view = AppView::Network;
+        }
+
+        KeyCode::Char('p') => {
+            app.view = AppView::Processes;
+        }
+
+        KeyCode::Char('1') => {
+            app.view = AppView::Dashboard;
         }
 
         _ => {}
