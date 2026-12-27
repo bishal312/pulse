@@ -16,7 +16,7 @@ pub fn render(frame: &mut Frame, app: &App) {
         Constraint::Length(3),
         Constraint::Length(2),
         Constraint::Min(5),
-        Constraint::Length(2),
+        Constraint::Length(3),
     ])
     .split(frame.area());
 
@@ -67,6 +67,7 @@ pub fn render(frame: &mut Frame, app: &App) {
             let row = Row::new(vec![
                 Cell::from(process.pid.to_string()),
                 Cell::from(process.name.clone()),
+                Cell::from(format!("{:.1}%", process.cpu_usage)),
                 Cell::from(format_memory(process.memory)),
             ]);
 
@@ -114,7 +115,7 @@ pub fn render(frame: &mut Frame, app: &App) {
     } else if let Some(message) = &app.status_message {
         message.clone()
     } else {
-        "Tab: Dashboard | ↑↓: Select | /: Search | s: Sort | k: Terminate | q: Quit".to_string()
+        "Tab: Dashboard | Up/Down: Select | /: Search | s: Sort | k: Terminate | q: Quit".to_string()
     };
 
     let footer = Paragraph::new(footer_text)

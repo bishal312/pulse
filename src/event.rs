@@ -39,7 +39,7 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) {
         KeyCode::Tab => {
             app.view = match app.view {
                 AppView::Dashboard => AppView::Processes,
-                AppView::Processes => AppView::Processes,
+                AppView::Processes => AppView::Dashboard,
             }
         }
 
