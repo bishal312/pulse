@@ -19,7 +19,7 @@ pub struct SystemMonitor {
     pub kernel_version: String,
     pub hostname: String,
     pub uptime_seconds: u64,
-    pub cpu_brand: String,
+    // pub cpu_brand: String,
 }
 
 impl SystemMonitor {
@@ -35,11 +35,11 @@ impl SystemMonitor {
         // more accurate because CPU usage is calculated over time.
         system.refresh_cpu_usage();
 
-        let cpu_brand = system
-            .cpus()
-            .first()
-            .map(|cpu| cpu.brand().to_string())
-            .unwrap_or_else(|| "Unknown CPU".to_string());
+        // let cpu_brand = system
+        //     .cpus()
+        //     .first()
+        //     .map(|cpu| cpu.brand().to_string())
+        //     .unwrap_or_else(|| "Unknown CPU".to_string());
 
         Ok(Self {
             system,
@@ -48,7 +48,7 @@ impl SystemMonitor {
                 .unwrap_or_else(|_| "Unknown Kernel version".to_string()),
             hostname: System::host_name().unwrap_or_else(|_| "Unknown Hostname".to_string()),
             uptime_seconds: System::uptime().unwrap_or(0),
-            cpu_brand,
+            // cpu_brand,
         })
     }
 
@@ -69,13 +69,13 @@ impl SystemMonitor {
         self.system.cpus()
     }
 
-    pub fn cpu_frequency(&self) -> u64 {
-        self.system
-            .cpus()
-            .first()
-            .map(|cpu| cpu.frequency())
-            .unwrap_or(0)
-    }
+    // pub fn cpu_frequency(&self) -> u64 {
+    //     self.system
+    //         .cpus()
+    //         .first()
+    //         .map(|cpu| cpu.frequency())
+    //         .unwrap_or(0)
+    // }
 
     pub fn total_memory(&self) -> u64 {
         self.system.total_memory()
@@ -85,9 +85,9 @@ impl SystemMonitor {
         self.system.used_memory()
     }
 
-    pub fn available_memory(&self) -> u64 {
-        self.system.available_memory()
-    }
+    // pub fn available_memory(&self) -> u64 {
+    //     self.system.available_memory()
+    // }
 
     pub fn memory_usage(&self) -> f64 {
         let total = self.total_memory();

@@ -19,7 +19,7 @@ use crossterm::event::{self as ct_event, Event, KeyEventKind};
 fn main() -> Result<()> {
     color_eyre::install()?;
 
-    ratatui::run(|mut terminal| -> io::Result<()> {
+    ratatui::run(|terminal| -> io::Result<()> {
         let mut app = App::new().map_err(io::Error::other)?;
 
         let tick_rate = Duration::from_secs(1);

@@ -1,7 +1,6 @@
-use color_eyre::owo_colors::style;
 use ratatui::{
     Frame,
-    layout::{Constraint, Layout, Margin},
+    layout::{Constraint, Layout},
     style::{Color, Modifier, Style},
     symbols::Marker,
     widgets::{Axis, Block, Borders, Chart, Dataset, Gauge, GraphType, Paragraph, Wrap},

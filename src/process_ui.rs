@@ -56,7 +56,7 @@ pub fn render(frame: &mut Frame, app: &App) {
     let visible_row = areas[2].height.saturating_sub(2) as usize;
     let start = app.selected_index.saturating_sub(visible_row / 2);
 
-    let end = (start + visible_row).min(processes.len());
+    // let end = (start + visible_row).min(processes.len());
 
     let rows: Vec<Row> = processes
         .iter()
