@@ -6,6 +6,7 @@ mod event;
 mod process_ui;
 mod system;
 mod ui;
+mod disk_ui;
 
 use std::{
     io,
