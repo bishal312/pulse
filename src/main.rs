@@ -5,6 +5,7 @@ mod app;
 mod event;
 mod system;
 mod ui;
+mod process_ui;
 
 use std::{
     io,
