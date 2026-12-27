@@ -103,7 +103,10 @@ impl SystemMonitor {
         self.system.refresh_processes_specifics(
             ProcessesToUpdate::All,
             true,
-            ProcessRefreshKind::nothing().with_cpu().with_memory(),
+            ProcessRefreshKind::nothing()
+                .with_cpu()
+                .with_memory()
+                .without_tasks(), // this avoids unnecessary task collection on linux.
         );
     }
 

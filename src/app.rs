@@ -1,7 +1,6 @@
 // app.rs stores application state
 use crate::system::{ProcessInfo, SystemMonitor};
 use std::collections::VecDeque;
-use sysinfo::Pid;
 
 const CPU_HISTORY_LIMIT: usize = 60;
 
@@ -130,10 +129,10 @@ impl App {
                 processes.sort_by(|a, b| b.cpu_usage.total_cmp(&a.cpu_usage));
             }
             ProcessSort::Memory => {
-                processes.sort_by(|a, b| b.memory.cmp(&a.memory));
+                processes.sort_by_key(|b| std::cmp::Reverse(b.memory));
             }
             ProcessSort::Name => {
-                processes.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+                processes.sort_by_key(|a| a.name.to_lowercase());
             }
             ProcessSort::Pid => {
                 processes.sort_by_key(|process| process.pid);
