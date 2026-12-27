@@ -3,6 +3,42 @@
 
 use sysinfo::{Cpu, CpuRefreshKind, Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 
+use std::time::Instant;
+use sysinfo::{Disks, Networks};
+
+#[derive(Debug, Clone)]
+pub struct DiskInfo {
+    pub name: String,
+    pub mount_point: String,
+    pub file_system: String,
+    pub total_space: u64,
+    pub available_space: u64,
+    pub is_removable: bool,
+}
+
+impl DiskInfo {
+    pub fn used_space(&self) -> u64 {
+        self.total_space.saturating_sub(self.available_space)
+    }
+
+    pub fn usage_ratio(&self) -> f64 {
+        if self.total_space == 0 {
+            return 0.0;
+        }
+
+        self.used_space() as f64 / self.total_space as f64
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct NetworkInfo {
+    pub name: String,
+    pub received_bytes: u64,
+    pub transmitted_bytes: u64,
+    pub total_received: u64,
+    pub total_transmitted: u64,
+}
+
 #[derive(Debug, Clone)]
 pub struct ProcessInfo {
     pub pid: u32,
@@ -20,6 +56,16 @@ pub struct SystemMonitor {
     pub hostname: String,
     pub uptime_seconds: u64,
     // pub cpu_brand: String,
+    pub disks: Disks,
+    pub networks: Networks,
+
+    pub disk_info: Vec<DiskInfo>,
+    pub network_info: Vec<NetworkInfo>,
+
+    pub download_speed: f64,
+    pub upload_speed: f64,
+
+    pub last_network_refresh: Instant,
 }
 
 impl SystemMonitor {
@@ -41,7 +87,10 @@ impl SystemMonitor {
         //     .map(|cpu| cpu.brand().to_string())
         //     .unwrap_or_else(|| "Unknown CPU".to_string());
 
-        Ok(Self {
+        let disks = Disks::new_with_refreshed_list()?;
+        let networks = Networks::new_with_refreshed_list()?;
+
+        let mut monitor = Self {
             system,
             os_name: System::name().unwrap_or_else(|_| "Unknown OS".to_string()),
             kernel_version: System::kernel_version()
@@ -49,7 +98,72 @@ impl SystemMonitor {
             hostname: System::host_name().unwrap_or_else(|_| "Unknown Hostname".to_string()),
             uptime_seconds: System::uptime().unwrap_or(0),
             // cpu_brand,
-        })
+            disks,
+            networks,
+
+            disk_info: Vec::new(),
+            network_info: Vec::new(),
+
+            download_speed: 0.0,
+            upload_speed: 0.0,
+
+            last_network_refresh: Instant::now(),
+        };
+
+        monitor.refresh_disk();
+        monitor.refresh_networks();
+
+        Ok(monitor)
+    }
+
+    pub fn refresh_disk(&mut self) {
+        self.disks.refresh(true);
+
+        self.disk_info = self
+            .disks
+            .iter()
+            .map(|disk| DiskInfo {
+                name: disk.name().to_string_lossy().into_owned(),
+                mount_point: disk.mount_point().display().to_string(),
+                file_system: disk.file_system().to_string_lossy().into_owned(),
+                total_space: disk.total_space(),
+                available_space: disk.available_space(),
+                is_removable: disk.is_removable(),
+            })
+            .collect();
+    }
+
+    pub fn refresh_networks(&mut self) {
+        let elapsed = self.last_network_refresh.elapsed().as_secs_f64();
+
+        self.networks.refresh(true);
+
+        let mut received = 0_u64;
+        let mut transmitted = 0_u64;
+
+        self.network_info = self
+            .networks
+            .iter()
+            .map(|(name, data)| {
+                received = received.saturating_add(data.received());
+                transmitted = transmitted.saturating_add(data.transmitted());
+
+                NetworkInfo {
+                    name: name.to_string_lossy().into_owned(),
+                    received_bytes: data.received(),
+                    transmitted_bytes: data.transmitted(),
+                    total_received: data.total_received(),
+                    total_transmitted: data.total_transmitted(),
+                }
+            })
+            .collect();
+
+        if elapsed > 0.0 {
+            self.download_speed = received as f64 / elapsed;
+            self.upload_speed = transmitted as f64 / elapsed;
+        }
+
+        self.last_network_refresh = Instant::now();
     }
 
     pub fn refresh(&mut self) {
