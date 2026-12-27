@@ -3,11 +3,14 @@ use crate::system::{ProcessInfo, SystemMonitor};
 use std::collections::VecDeque;
 
 const CPU_HISTORY_LIMIT: usize = 60;
+const NETWORK_HISTORY_LIMIT: usize = 60;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppView {
     Dashboard,
     Processes,
+    Disks,
+    Network,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,6 +58,8 @@ pub struct App {
 
     pub pending_kill_pid: Option<u32>,
     pub status_message: Option<String>,
+
+    pub network_history: VecDeque<(f64, f64)>,
 }
 
 impl App {
@@ -79,6 +84,8 @@ impl App {
 
             pending_kill_pid: None,
             status_message: None,
+
+            network_history: VecDeque::with_capacity(NETWORK_HISTORY_LIMIT),
         })
     }
 
@@ -91,6 +98,19 @@ impl App {
 
         // collect the latest system measurements.
         self.monitor.refresh();
+
+        // Refresh disk capacity every 10 seconds.
+        if self.tick_count.is_multiple_of(10) {
+            self.monitor.refresh_disk();
+        }
+
+        // Network history: download and upload bytes per second.
+        self.network_history
+            .push_back((self.monitor.download_speed, self.monitor.upload_speed));
+
+        if self.network_history.len() > NETWORK_HISTORY_LIMIT {
+            self.network_history.pop_front();
+        }
 
         // store the latest cpu reading.
         self.cpu_history.push_back(self.monitor.cpu_usage() as f64);
