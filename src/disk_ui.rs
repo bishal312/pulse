@@ -7,13 +7,17 @@ use ratatui::{
 
 use crate::app::App;
 
+/// Converts a byte count into a human-readable GiB string.
 fn format_bytes(bytes: u64) -> String {
     const GiB: f64 = 1024.0 * 1024.0 * 1024.0;
     format!("{:.2} GiB", bytes as f64 / GiB)
 }
 
+/// Renders the disk monitor view: header, storage table, and status footer.
 pub fn render(frame: &mut Frame, app: &App) {
     let area = frame.area();
+
+    // Top banner
     let header = Paragraph::new("PULSE  /  DISK MONITOR ")
         .style(
             Style::default()
@@ -22,6 +26,7 @@ pub fn render(frame: &mut Frame, app: &App) {
         )
         .block(Block::default().borders(Borders::ALL));
 
+    // Split viewport vertically into header, main table, and footer
     let chunks = ratatui::layout::Layout::vertical([
         Constraint::Length(3),
         Constraint::Min(5),
@@ -31,7 +36,8 @@ pub fn render(frame: &mut Frame, app: &App) {
 
     frame.render_widget(header, chunks[0]);
 
-    let row: Vec<Row> = app
+    // Build table rows from detected disk metrics
+    let rows: Vec<Row> = app
         .monitor
         .disk_info
         .iter()
@@ -40,9 +46,9 @@ pub fn render(frame: &mut Frame, app: &App) {
             let ratio = disk.usage_ratio();
 
             let removable = if disk.is_removable { "Yes" } else { "No" };
-
             let usage = format!("{:.1}%", ratio * 100.0);
 
+            // Highlight usage severity: red >= 90%, yellow >= 75%, green otherwise
             let usage_color = if ratio >= 0.90 {
                 Color::Red
             } else if ratio >= 0.75 {
@@ -67,6 +73,7 @@ pub fn render(frame: &mut Frame, app: &App) {
         })
         .collect();
 
+    // Column headers (note: "FILESYSEM" is missing a 'T' if you want "FILESYSTEM")
     let table_header = Row::new(vec![
         "DISK",
         "MOUNT",
@@ -104,6 +111,7 @@ pub fn render(frame: &mut Frame, app: &App) {
 
     frame.render_widget(table, chunks[1]);
 
+    // Footer with disk count, polling interval, and keybind hints
     let footer = Paragraph::new(format!(
         "Detected disks: {} | Refresh: 10 seconds | Esc: Dashboard | q: Quit ",
         app.monitor.disk_info.len()
