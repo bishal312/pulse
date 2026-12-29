@@ -67,7 +67,7 @@ pub fn render(frame: &mut Frame, app: &App) {
     .block(Block::default().title(" INCOMING ").borders(Borders::ALL));
 
     let upload = Paragraph::new(format!(
-        "UPLOAD'n{}",
+        "UPLOADING\n{}",
         format_speed(app.monitor.upload_speed)
     ))
     .style(Style::default().fg(Color::Cyan))

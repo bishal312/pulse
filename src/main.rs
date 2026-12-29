@@ -2,12 +2,11 @@
 // main.rs will starts pulse and runs the pulse and runs the application loop.
 
 mod app;
-mod disk_ui;
 mod event;
-mod network_ui;
-mod process_ui;
 mod system;
 mod ui;
+mod cli;
+use ui::{disk_ui, network_ui, process_ui};
 
 use std::{
     io,
@@ -18,20 +17,25 @@ use app::{App, AppView};
 use color_eyre::eyre::Result;
 use crossterm::event::{self as ct_event, Event, KeyEventKind};
 
+use clap::Parser;
+use cli::Cli;
+
 fn main() -> Result<()> {
     color_eyre::install()?;
+
+    let cli = Cli::parse();
 
     ratatui::run(|terminal| -> io::Result<()> {
         let mut app = App::new().map_err(io::Error::other)?;
 
-        let tick_rate = Duration::from_secs(1);
+        let tick_rate = Duration::from_millis(cli.refresh_interval);
         let mut last_tick = Instant::now();
 
         loop {
             // Draw the interface.
             terminal.draw(|frame| match app.view {
                 AppView::Dashboard => {
-                    ui::render(frame, &app);
+                    ui::ui::render(frame, &app);
                 }
                 AppView::Processes => {
                     process_ui::render(frame, &app);
