@@ -1,8 +1,5 @@
 use crate::app::{App, AppView};
-use crossterm::event::{
-    KeyCode::self,
-    KeyEvent,
-};
+use crossterm::event::{KeyCode, KeyEvent};
 
 pub fn handle_key_event(app: &mut App, key: KeyEvent) {
     // Handle termination confirmation first.

@@ -115,7 +115,8 @@ pub fn render(frame: &mut Frame, app: &App) {
     } else if let Some(message) = &app.status_message {
         message.clone()
     } else {
-        "Tab: Dashboard | Up/Down: Select | /: Search | s: Sort | k: Terminate | q: Quit".to_string()
+        "Tab: Dashboard | Up/Down: Select | /: Search | s: Sort | k: Terminate | q: Quit"
+            .to_string()
     };
 
     let footer = Paragraph::new(footer_text)

@@ -4,10 +4,10 @@
 mod app;
 mod disk_ui;
 mod event;
+mod network_ui;
 mod process_ui;
 mod system;
 mod ui;
-mod network_ui;
 
 use std::{
     io,
