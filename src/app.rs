@@ -1,6 +1,9 @@
 // app.rs stores application state
 use crate::system::{ProcessInfo, SystemMonitor};
-use std::collections::VecDeque;
+use std::{
+    collections::VecDeque,
+    time::{Duration, Instant},
+};
 
 const CPU_HISTORY_LIMIT: usize = 60;
 const NETWORK_HISTORY_LIMIT: usize = 60;
@@ -60,6 +63,7 @@ pub struct App {
     pub status_message: Option<String>,
 
     pub network_history: VecDeque<(f64, f64)>,
+    pub last_disk_refresh: Instant,
 }
 
 impl App {
@@ -86,6 +90,7 @@ impl App {
             status_message: None,
 
             network_history: VecDeque::with_capacity(NETWORK_HISTORY_LIMIT),
+            last_disk_refresh: Instant::now(),
         })
     }
 
@@ -100,8 +105,9 @@ impl App {
         self.monitor.refresh();
 
         // Refresh disk capacity every 10 seconds.
-        if self.tick_count.is_multiple_of(10) {
+        if self.last_disk_refresh.elapsed() >= Duration::from_secs(10) {
             self.monitor.refresh_disk();
+            self.last_disk_refresh = Instant::now();
         }
 
         // Network history: download and upload bytes per second.
