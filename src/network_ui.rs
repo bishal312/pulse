@@ -18,10 +18,10 @@ fn format_speed(bytes_per_second: f64) -> String {
     }
 }
 
-fn format_bytes(bytes: f64) -> String {
+fn format_bytes(bytes: u64) -> String {
     const GI_B: f64 = 1024.0 * 1024.0 * 1024.0;
 
-    format!("{:.2} GiB", bytes / GI_B)
+    format!("{:.2} GiB", bytes as f64 / GI_B)
 }
 
 pub fn render(frame: &mut Frame, app: &App) {
@@ -66,5 +66,117 @@ pub fn render(frame: &mut Frame, app: &App) {
     frame.render_widget(download, summary[0]);
     frame.render_widget(upload, summary[1]);
 
-    
+    // Network History
+    let download_points: Vec<(f64, f64)> = app
+        .network_history
+        .iter()
+        .enumerate()
+        .map(|(index, (download, _))| (index as f64, *download / 1024.0))
+        .collect();
+
+    let upload_points: Vec<(f64, f64)> = app
+        .network_history
+        .iter()
+        .enumerate()
+        .map(|(index, (_, upload))| (index as f64, *upload / 1024.0))
+        .collect();
+
+    let max_speed = app
+        .network_history
+        .iter()
+        .flat_map(|(download, upload)| [*download, *upload])
+        .fold(1024.0_f64, f64::max)
+        / 1024.0;
+
+    let download_dataset = Dataset::default()
+        .name("Download")
+        .marker(Marker::Braille)
+        .graph_type(GraphType::Line)
+        .style(Style::default().fg(Color::Green))
+        .data(&download_points);
+
+    let upload_dataset = Dataset::default()
+        .name("Download")
+        .marker(Marker::Braille)
+        .graph_type(GraphType::Line)
+        .style(Style::default().fg(Color::Green))
+        .data(&upload_points);
+
+    let chart = Chart::new(vec![download_dataset, upload_dataset])
+        .block(
+            Block::default()
+                .title(" NETWORK TRAFFIC / KiB PER SECOND ")
+                .borders(Borders::ALL),
+        )
+        .x_axis(
+            Axis::default()
+                .bounds([0.0, 59.0])
+                .labels(["0s", "30s", "60s"]),
+        )
+        .y_axis(
+            Axis::default()
+                .bounds([0.0, max_speed.max(1.0)])
+                .labels(["0", "Traffic", "Max"]),
+        );
+
+    frame.render_widget(chart, areas[2]);
+
+    // Network Interfaces
+    let rows: Vec<Row> = app
+        .monitor
+        .network_info
+        .iter()
+        .map(|network| {
+            Row::new(vec![
+                Cell::from(network.name.clone()),
+                Cell::from(format_speed(network.received_bytes as f64)),
+                Cell::from(format_speed(network.transmitted_bytes as f64)),
+                Cell::from(format_bytes(network.total_received)),
+                Cell::from(format_bytes(network.total_transmitted)),
+            ])
+        })
+        .collect();
+
+    let table = Table::new(
+        rows,
+        [
+            Constraint::Min(12),
+            Constraint::Length(13),
+            Constraint::Length(13),
+            Constraint::Length(14),
+            Constraint::Length(14),
+        ],
+    )
+    .header(
+        Row::new(vec![
+            "INTERFACE",
+            "RX / REFRESH",
+            "TX / REFRESH",
+            "TOTAL RX",
+            "TOTAL TX",
+        ])
+        .style(
+            Style::default()
+                .fg(Color::Cyan)
+                .add_modifier(Modifier::BOLD),
+        ),
+    )
+    .block(
+        Block::default()
+            .title(" NETWORK INTERFACES ")
+            .borders(Borders::ALL),
+    )
+    .column_spacing(1);
+
+    frame.render_widget(table, areas[3]);
+
+    // Footer
+    let footer = Paragraph::new(format!(
+        " Interfaces: {} | History: {} samples | Esc: Dashboard | q: Quit ",
+        app.monitor.network_info.len(),
+        app.network_history.len(),
+    ))
+    .style(Style::default().fg(Color::Yellow));
+
+    frame.render_widget(footer, areas[4]);
 }
