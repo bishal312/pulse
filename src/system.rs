@@ -251,3 +251,47 @@ impl SystemMonitor {
         Ok(process.kill())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::DiskInfo;
+
+    fn sample_disk(total: u64, available: u64) -> DiskInfo {
+        DiskInfo {
+            name: "Test Disk".to_string(),
+            mount_point: "/".to_string(),
+            file_system: "ext4".to_string(),
+            total_space: total,
+            available_space: available,
+            is_removable: false,
+        }
+    }
+
+    #[test]
+    fn calculates_used_space() {
+        let disk = sample_disk(1_000, 400);
+
+        assert_eq!(disk.used_space(), 600);
+    }
+
+    #[test]
+    fn calculates_usage_ratio() {
+        let disk = sample_disk(1_000, 250);
+
+        assert!((disk.usage_ratio() - 0.75).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn handles_zero_capacity() {
+        let disk = sample_disk(0, 0);
+
+        assert_eq!(disk.usage_ratio(), 0.0);
+    }
+
+    #[test]
+    fn prevents_underflow_when_available_exceeds_total() {
+        let disk = sample_disk(500, 800);
+
+        assert_eq!(disk.used_space(), 0);
+    }
+}

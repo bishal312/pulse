@@ -4,9 +4,9 @@
 mod app;
 mod event;
 mod system;
-mod ui;
+mod ui_modules;
 mod cli;
-use ui::{disk_ui, network_ui, process_ui};
+use ui_modules::{disk_ui, network_ui, process_ui};
 
 use std::{
     io,
@@ -35,7 +35,7 @@ fn main() -> Result<()> {
             // Draw the interface.
             terminal.draw(|frame| match app.view {
                 AppView::Dashboard => {
-                    ui::ui::render(frame, &app);
+                    ui_modules::ui::render(frame, &app);
                 }
                 AppView::Processes => {
                     process_ui::render(frame, &app);
