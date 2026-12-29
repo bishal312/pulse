@@ -7,10 +7,10 @@ use ratatui::{
 
 use crate::app::App;
 
-/// Converts a byte count into a human-readable GiB string.
+/// Converts a byte count into a human-readable GI_B string.
 fn format_bytes(bytes: u64) -> String {
-    const GiB: f64 = 1024.0 * 1024.0 * 1024.0;
-    format!("{:.2} GiB", bytes as f64 / GiB)
+    const GI_B: f64 = 1024.0 * 1024.0 * 1024.0;
+    format!("{:.2} GI_B", bytes as f64 / GI_B)
 }
 
 /// Renders the disk monitor view: header, storage table, and status footer.

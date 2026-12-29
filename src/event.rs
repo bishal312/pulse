@@ -1,6 +1,6 @@
 use crate::app::{App, AppView};
 use crossterm::event::{
-    KeyCode::{self, Char},
+    KeyCode::self,
     KeyEvent,
 };
 
@@ -42,7 +42,9 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) {
         KeyCode::Tab => {
             app.view = match app.view {
                 AppView::Dashboard => AppView::Processes,
-                AppView::Processes => AppView::Dashboard,
+                AppView::Processes => AppView::Disks,
+                AppView::Disks => AppView::Network,
+                AppView::Network => AppView::Dashboard,
             }
         }
 

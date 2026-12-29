@@ -2,11 +2,12 @@
 // main.rs will starts pulse and runs the pulse and runs the application loop.
 
 mod app;
+mod disk_ui;
 mod event;
 mod process_ui;
 mod system;
 mod ui;
-mod disk_ui;
+mod network_ui;
 
 use std::{
     io,
@@ -35,6 +36,10 @@ fn main() -> Result<()> {
                 AppView::Processes => {
                     process_ui::render(frame, &app);
                 }
+                AppView::Disks => {
+                    disk_ui::render(frame, &app);
+                }
+                AppView::Network => {}
             })?;
 
             // wait for keyboard events, but don't block forever.
