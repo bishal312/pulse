@@ -84,7 +84,7 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) {
         }
 
         KeyCode::Char('d') => {
-            app.view == AppView::Disks;
+            app.view = AppView::Disks;
         }
 
         KeyCode::Char('n') => {
