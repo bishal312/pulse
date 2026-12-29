@@ -39,7 +39,9 @@ fn main() -> Result<()> {
                 AppView::Disks => {
                     disk_ui::render(frame, &app);
                 }
-                AppView::Network => {}
+                AppView::Network => {
+                    network_ui::render(frame, &app);
+                }
             })?;
 
             // wait for keyboard events, but don't block forever.

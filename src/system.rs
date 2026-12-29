@@ -173,7 +173,7 @@ impl SystemMonitor {
         self.refresh_processes();
 
         self.refresh_networks();
-        self.refresh_disk();
+        // self.refresh_disk();
 
         self.uptime_seconds = System::uptime().unwrap_or(self.uptime_seconds);
     }

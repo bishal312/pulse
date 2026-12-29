@@ -24,6 +24,16 @@ fn format_bytes(bytes: u64) -> String {
     format!("{:.2} GiB", bytes as f64 / GI_B)
 }
 
+fn format_transfer(bytes: u64) -> String {
+    if bytes >= 1024 * 1024 {
+        format!("{:.2} MiB", bytes as f64 / 1024.0 / 1024.0)
+    } else if bytes >= 1024 {
+        format!("{:.2} KiB", bytes as f64 / 1024.0)
+    } else {
+        format!("{bytes} B")
+    }
+}
+
 pub fn render(frame: &mut Frame, app: &App) {
     let areas = Layout::vertical([
         Constraint::Length(3),
@@ -129,8 +139,8 @@ pub fn render(frame: &mut Frame, app: &App) {
         .map(|network| {
             Row::new(vec![
                 Cell::from(network.name.clone()),
-                Cell::from(format_speed(network.received_bytes as f64)),
-                Cell::from(format_speed(network.transmitted_bytes as f64)),
+                Cell::from(format_transfer(network.received_bytes)),
+                Cell::from(format_transfer(network.transmitted_bytes)),
                 Cell::from(format_bytes(network.total_received)),
                 Cell::from(format_bytes(network.total_transmitted)),
             ])
